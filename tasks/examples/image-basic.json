@@ -1,0 +1,25 @@
+{
+    "schema_version": 1,
+    "task_id": "basic-img-job",
+    "task_type": "image_generation",
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "input": {
+        "prompt": [
+            "A futuristic city at sunset",
+            "A medieval castle in the mountains",
+            "A small robot exploring a forest",
+            "A spaceship approaching a distant planet"
+        ]
+    },
+    "parameters": {
+        "width": 1024,
+        "height": 1024,
+        "steps": 30,
+        "guidance_scale": 7.0,
+        "images_per_prompt": 1
+    },
+    "gcp_config": {
+        "machine_profile": "gpu-l4",
+        "max_runtime_seconds": 3600
+    }
+}

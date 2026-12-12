@@ -1,0 +1,19 @@
+[project]
+name = "custom-genai-hub"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Erwan Moreau", email = "erwan.more@gmail.com" }
+]
+requires-python = ">=3.13.15"
+dependencies = [
+    "pandas>=3.1.2",
+]
+
+[project.scripts]
+custom-genai-hub = "custom_genai_hub:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

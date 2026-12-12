@@ -1,0 +1,17 @@
+{
+    "schema_version": 1,
+    "task_id": "basic-text-job",
+    "task_type": "text_generation",
+    "model": "Qwen/Qwen3-4B",
+    "input": {
+        "prompt": "If I was a 4 years old coliflower, how old would be the captain when the shit hits the fan?"
+    },
+    "parameters": {
+        "max_new_tokens": 500,
+        "temperature": 0.7
+    },
+    "gcp_config": {
+        "machine_profile": "cpu-small",
+        "max_runtime_seconds": 1800
+    }
+}
