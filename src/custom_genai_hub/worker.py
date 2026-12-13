@@ -62,12 +62,11 @@ def main():
     display_task_summary(task)
 
     task_output_dir = Path(OUTPUT_ROOT) / task["task_id"]
-
+ 
     task_output_dir.mkdir(
         parents=True,
         exist_ok=True
     )
-
     # This is a test result, not actual AI inference.
     result = {
         "task_id": task["task_id"],
