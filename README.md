@@ -19,7 +19,7 @@ export OUTPUT_DIR=$(pwd)
 uv run python -m src.custom_genai_hub.worker tasks/examples/text-basic.json
 ```
 
-### Build Docker
+### Build Docker image
 
 ```
 podman build -t custom_genai_hub:dev .
@@ -37,4 +37,10 @@ podman run --rm \
   --env OUTPUT_DIR=/results \
   custom_genai_hub:dev \
   /tasks/text-basic.json
+```
+
+### Docker image name in GAR
+
+```
+europe-west4-docker.pkg.dev/custom-genai-playground/genai/custom-genai-worker
 ```

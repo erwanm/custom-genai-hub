@@ -85,3 +85,109 @@ podman run --rm -it \
 
 - `--interactive` for interactive, `--tty` for having a terminal
 
+
+## Artifact registry
+
+### Check configured projets with gcloud
+
+
+```
+gcloud config get-value project
+```
+
+### Create a docker repo in Google Artifact registry
+
+```
+gcloud artifacts repositories create "$REPOSITORY" \
+  --repository-format=docker \
+  --location="$REGION" \
+  --description="Personal AI Lab Docker images" \
+  --project="$PROJECT_ID"
+```
+
+### Listing GAR repositories
+
+```
+gcloud artifacts repositories list \
+  --location="$REGION" \
+  --project="$PROJECT_ID"
+```
+
+### Writing permission
+
+```
+export MY_ACCOUNT="$(gcloud config get-value account)"
+
+gcloud artifacts repositories add-iam-policy-binding "$REPOSITORY" \
+  --location="$REGION" \
+  --member="user:${MY_ACCOUNT}" \
+  --role="roles/artifactregistry.writer" \
+  --project="$PROJECT_ID"
+```
+
+### Docker authentication
+
+```
+gcloud auth configure-docker "${REGION}-docker.pkg.dev"
+```
+
+- makes Docker use gcloud credentials
+- apparently the other option is to have a service account JSON key.
+
+
+### Naming the image with fully qualified Google AR path
+
+```
+export IMAGE_URI="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${IMAGE_NAME}:${IMAGE_TAG}"
+echo "$IMAGE_URI"
+podman tag custom_genai_hub:dev "$IMAGE_URI"
+```
+
+### Check machine type of the image
+
+```
+podman image inspect custom_genai_hub:dev --format '{{.Os}}/{{.Architecture}}'
+```
+
+- should give `linux/amd64`
+
+### Push the image
+
+```
+podman push "$IMAGE_URI"
+```
+
+- This takes a long time the first time.
+
+
+### Listing images on the GAR repo
+
+```
+gcloud artifacts docker images list \
+  "${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}" \
+  --include-tags
+```
+
+### Create service account for the Google Batch worker
+
+```
+gcloud config set project "$PROJECT_ID"
+gcloud iam service-accounts create ai-batch-worker \
+  --display-name="AI Batch Worker" \
+  --description="Service account for AI batch processing" \
+  --project="$PROJECT_ID"
+```
+
+
+### Assign permision to download the image to this worker
+
+```
+export SA_EMAIL="ai-batch-worker@${PROJECT_ID}.iam.gserviceaccount.com"
+
+gcloud artifacts repositories add-iam-policy-binding "$REPOSITORY" \
+  --location="$REGION" \
+  --member="serviceAccount:${SA_EMAIL}" \
+  --role="roles/artifactregistry.reader" \
+  --project="$PROJECT_ID"
+```
+
