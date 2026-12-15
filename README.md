@@ -44,3 +44,4 @@ podman run --rm \
 ```
 europe-west4-docker.pkg.dev/custom-genai-playground/genai/custom-genai-worker
 ```
+

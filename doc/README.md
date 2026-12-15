@@ -191,3 +191,31 @@ gcloud artifacts repositories add-iam-policy-binding "$REPOSITORY" \
   --project="$PROJECT_ID"
 ```
 
+## Run a Cloud Batch job
+
+list my buckets
+
+```
+gcloud storage ls
+gc=$(gcloud storage ls); echo ${gc##gs://} | tr -d '/'
+```
+
+
+```
+export PROJECT_ID="$(gcloud config get-value project)"
+export REGION="europe-west4"
+export REPOSITORY="genai"
+export IMAGE_NAME="custom-genai-worker"
+export IMAGE_TAG="v0.1"
+export BUCKET="storage-$PROJECT_ID"
+export SA_EMAIL="ai-batch-worker@${PROJECT_ID}.iam.gserviceaccount.com"
+
+export IMAGE_URI="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${IMAGE_NAME}:${IMAGE_TAG}"
+
+echo "Project:   $PROJECT_ID"
+echo "Region:    $REGION"
+echo "Bucket:    $BUCKET"
+echo "Image:     $IMAGE_URI"
+echo "Worker SA: $SA_EMAIL"
+```
+
