@@ -191,15 +191,20 @@ gcloud artifacts repositories add-iam-policy-binding "$REPOSITORY" \
   --project="$PROJECT_ID"
 ```
 
+### List permissions for the worker (service account)
+
+```
+gcloud projects get-iam-policy "$PROJECT_ID" \
+  --flatten="bindings[].members" \
+  --filter="bindings.members:serviceAccount:$SA_EMAIL" \
+  --format="table(bindings.role)"
+```
+
+
 ## Run a Cloud Batch job
 
-list my buckets
 
-```
-gcloud storage ls
-gc=$(gcloud storage ls); echo ${gc##gs://} | tr -d '/'
-```
-
+### Init env vars
 
 ```
 export PROJECT_ID="$(gcloud config get-value project)"
@@ -219,3 +224,82 @@ echo "Image:     $IMAGE_URI"
 echo "Worker SA: $SA_EMAIL"
 ```
 
+### list my buckets
+
+```
+gcloud storage ls
+gc=$(gcloud storage ls); echo ${gc##gs://} | tr -d '/'
+```
+
+### List a dir on the bucket
+
+```
+gcloud storage ls "gs://${BUCKET}/inputs/${TASK_ID}/"
+```
+
+### Upload a task to my bucket
+
+
+```
+export TASK_ID="text-experiment-001"
+export TASK_GCS_PATH="inputs/${TASK_ID}/task.json"
+
+gcloud storage cp \
+  tasks/examples/text-basic.json \
+  "gs://${BUCKET}/${TASK_GCS_PATH}"
+```
+
+
+
+### Submit a Google Batch config
+
+(Create a batch config)
+
+```
+export JOB_NAME="my-attempt-$(date +%Y%m%d-%H%M%S)"
+gcloud batch jobs submit "$JOB_NAME" \
+  --location="$REGION" \
+  --config=batch/first-attempt-cpu.json \
+  --project="$PROJECT_ID"
+```
+
+### Monitor status of this job
+
+```
+gcloud batch jobs describe "$JOB_NAME" \
+  --location="$REGION" \
+  --project="$PROJECT_ID" \
+  --format="yaml(name,status)"
+```
+
+### List my tasks
+
+```
+gcloud batch tasks list \
+  --job="$JOB_NAME" \
+  --location="$REGION" \
+  --project="$PROJECT_ID"
+```
+
+### Find job id
+
+```
+export JOB_UID="$(
+  gcloud batch jobs describe "$JOB_NAME" \
+    --location="$REGION" \
+    --project="$PROJECT_ID" \
+    --format="value(uid)"
+)"
+
+echo "$JOB_UID"
+```
+
+### Read logs for job
+
+```
+gcloud logging read \
+  "logName=projects/${PROJECT_ID}/logs/batch_task_logs AND labels.job_uid=${JOB_UID}" \
+  --project="$PROJECT_ID" \
+  --limit=100 \
+  --format="value(textPayload)"
+```
